@@ -414,6 +414,14 @@ const read=(key,fallback)=>{try{return localStorage.getItem('cake-stack.'+key)??
 function write(key,value){try{localStorage.setItem('cake-stack.'+key,value)}catch{}}
 const pad=n=>String(n).padStart(5,'0'),clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 let sound=read('audio','1')==='1',audio;
+// Original chiptune loop, synthesized locally; no external audio assets.
+let musicStarted=false,bgmTimer=null,bgmBus=null,bgmNext=0,bgmStep=0;
+const melody=[76,79,84,79,81,79,76,72,74,77,81,77,79,77,74,71,72,76,81,76,79,76,72,69,71,74,79,74,77,74,71,67,76,79,84,86,84,79,76,79,77,81,86,81,77,74,77,81,76,79,84,79,81,84,88,84,86,83,79,77,76,74,72,0];
+const roots=[48,50,45,43,48,50,48,43];
+function bgmNote(m,t,d,vol,type){if(!m)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bgmBus);o.start(t);o.stop(t+d+.01);}
+function bgmTick(){if(!sound||!musicStarted||!audio||audio.state!=='running')return;if(bgmNext<audio.currentTime)bgmNext=audio.currentTime+.025;while(bgmNext<audio.currentTime+.15){const i=bgmStep%64,r=roots[Math.floor(i/8)];bgmNote(melody[i],bgmNext,.16,.055,'square');if(i%2===0)bgmNote(r+(i%4===2?7:0),bgmNext,.32,.07,'triangle');bgmStep++;bgmNext+=.21;}}
+function syncBgm(){if(!sound||!musicStarted){if(bgmTimer!==null){clearInterval(bgmTimer);bgmTimer=null;}if(bgmBus){bgmBus.disconnect();bgmBus=null;}return;}awaken();if(!audio||bgmTimer!==null)return;bgmBus=audio.createGain();bgmBus.gain.value=.65;bgmBus.connect(audio.destination);bgmNext=audio.currentTime+.04;bgmTick();bgmTimer=setInterval(bgmTick,50);}
+
 function awaken(){
  if(!sound)return;
  try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
@@ -422,8 +430,8 @@ function tune(notes,len=.09){
  if(!sound||!audio)return;
  notes.forEach((hz,i)=>{let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*len;o.type='square';o.frequency.value=hz;v.gain.setValueAtTime(.035,t);v.gain.exponentialRampToValueAtTime(.0001,t+len*1.65);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+len*1.7)})
 }
-function audioUI(){let b=$('sound');b.firstElementChild.src=icons[sound?'sound':'mute'];b.title=sound?'关闭音效':'开启音效';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',sound)}
-$('sound').onclick=()=>{sound=!sound;write('audio',sound?1:0);audioUI();awaken();if(!sound&&audio)audio.suspend().catch(()=>{});else tune([523,784])};audioUI();
+function audioUI(){let b=$('sound');b.firstElementChild.src=icons[sound?'sound':'mute'];b.title=sound?'关闭音乐和音效':'开启音乐和音效';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',sound)}
+$('sound').onclick=()=>{sound=!sound;write('audio',sound?1:0);audioUI();syncBgm();awaken();if(!sound&&audio)audio.suspend().catch(()=>{});else tune([523,784])};audioUI();
 let state='home',under='home',best=Math.max(0,Number(read('best',0))||0),oldBest=best;
 let score=0,lives=3,count=0,combo=0,x=112,target=null,drag=null,walking=false,clock=0,elapsed=0,spawn=0,seq=0,nextBone=9,joy=0,flash=0,lean=0;
 let items=[],stack=[],bits=[],labels=[],held=new Set(),touches=new Map();
@@ -446,7 +454,7 @@ function mode(next){
  if(modal)$('primary').focus({preventScroll:true});else if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
 }
 function start(){
- awaken();score=count=combo=seq=elapsed=joy=flash=lean=0;lives=3;oldBest=best;x=120;spawn=.12;nextBone=8;
+ musicStarted=true;syncBgm();awaken();score=count=combo=seq=elapsed=joy=flash=lean=0;lives=3;oldBest=best;x=120;spawn=.12;nextBone=8;
  items=[];stack=[];bits=[];labels=[];mode('play');hud();tune([523,659,784,1047])
 }
 function end(){
