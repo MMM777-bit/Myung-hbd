@@ -251,7 +251,7 @@ function icon(type){
 }
 // Front-facing plush sprite. Coordinates run from the ear tips (0) to the feet (96).
 // Mirrored features share a silhouette, while the eye reflections face the same light.
-function mascot(t,walk=false,happy=false,blink=false){
+function mascot(t,walk=false,happy=false,blink=false,wave=0){
  const line='#38282f',fur='#dac8b9',shade='#b39c96',light='#eddfcf',white='#fffafb',black='#211e29';
  const stride=walk?(Math.floor(t*10)%2?1:-1):0;
  function pair(fn){for(const side of [-1,1]){g.save();g.scale(side,1);fn(side);g.restore()}}
@@ -269,6 +269,7 @@ function mascot(t,walk=false,happy=false,blink=false){
   g.save();g.translate(17,67);
   if(happy)g.transform(1,-.5,0,1,0,0);
   else if(stride)g.translate(0,-side*stride*3);
+  else if(wave && side===1)g.transform(1,-wave/8,0,1,0,0);
   p(line,0,-3,8,1,15,7,17,11,17,16,14,19,9,19,4,16,-2,11);
   p('#a8999e',0,0,7,4,12,9,9,14,5,13,0,9);
   p('#cbc1c3',2,2,7,4,10,7,8,10,3,7);
@@ -410,7 +411,8 @@ function drawHome(t,celebrate=false){
  p('#ff9dbb',74,182,86,182,84,185,84,194,88,197,72,197,76,194,76,185);
  r(77,186,2,8,'#ffe6eb');r(70,199,19,1,'#fff1ea');
  g.save();g.translate(80,183);cake(0,t);g.restore();
- g.save();g.translate(148,106);mascot(t,false,celebrate,!celebrate&&Math.floor(t*10)%22===19);g.restore();
+ const idleTick=Math.floor(t*10), waveFrames=[0,0,0,1,2,3,4,3,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+ g.save();g.translate(148,106);mascot(t,false,celebrate,!celebrate&&idleTick%13===11,celebrate?0:waveFrames[idleTick%waveFrames.length]);g.restore();
  if(Math.floor(t*2)%2){glint(191,144,1,'#ffec6e','#fff');glint(43,133,1,'#ffec6e','#fff')}
 }
 </script>
