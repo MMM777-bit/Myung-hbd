@@ -178,11 +178,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.-->
   <button class="key small" id="sound" aria-label="关闭音效" title="关闭音效"><img data-icon="sound" alt=""></button>
  </header>
  <section class="screen" aria-label="游戏画面">
-  <canvas width="240" height="270" id="game" aria-label="左右移动小人，用头顶接住生日蛋糕"></canvas>
+  <canvas width="240" height="270" id="game" aria-label="Move left and right to catch birthday cakes"></canvas>
   <div id="home">
    <h1 class="sr">Myung DAY! 小人叠蛋糕</h1>
    <button class="key action" id="start" aria-label="开始游戏 START"><img data-icon="play" alt="">START</button>
-   <div class="hint">左右移动，接住生日蛋糕！</div>
+   <div class="hint">Move left and right to catch cakes!</div>
   </div>
   <div id="hud" hidden><span id="layers">0 层</span><button class="key small" id="pause" aria-label="暂停游戏" title="暂停游戏"><img data-icon="pause" alt=""></button></div>
   <div class="shade" id="overlay" hidden>
@@ -269,7 +269,15 @@ function mascot(t,walk=false,happy=false,blink=false,wave=0){
   g.save();g.translate(17,67);
   if(happy)g.transform(1,-.5,0,1,0,0);
   else if(stride)g.translate(0,-side*stride*3);
-  else if(wave && side===1)g.transform(1,-wave/8,0,1,0,0);
+  else if(wave && side===1){
+   // Draw a raised arm beyond the cheek silhouette, on the pixel grid.
+   const dx=wave-2;
+   p(line,-1,-3,8,-5,16,-9,22+dx,-19,26+dx,-21,32+dx,-18,34+dx,-12,31+dx,-6,24,2,15,11,7,13,-2,8);
+   p('#a8999e',1,-2,8,-2,18,-8,24,-5,20,3,13,9,6,10,0,7);
+   p('#cbc1c3',5,-1,12,-3,18,-6,18,-2,11,5,6,6);
+   p(white,23+dx,-17,27+dx,-19,31+dx,-16,32+dx,-12,29+dx,-8,25+dx,-7,21+dx,-10,21+dx,-14);
+   r(26+dx,-10,4,1,'#ddd4df');g.restore();return;
+  }
   p(line,0,-3,8,1,15,7,17,11,17,16,14,19,9,19,4,16,-2,11);
   p('#a8999e',0,0,7,4,12,9,9,14,5,13,0,9);
   p('#cbc1c3',2,2,7,4,10,7,8,10,3,7);
@@ -411,7 +419,7 @@ function drawHome(t,celebrate=false){
  p('#ff9dbb',74,182,86,182,84,185,84,194,88,197,72,197,76,194,76,185);
  r(77,186,2,8,'#ffe6eb');r(70,199,19,1,'#fff1ea');
  g.save();g.translate(80,183);cake(0,t);g.restore();
- const idleTick=Math.floor(t*10), waveFrames=[0,0,0,1,2,3,4,3,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+ const idleTick=Math.floor(t*10), waveFrames=[0,0,0,1,2,3,4,5,4,3,2,1,2,3,4,5,4,3,2,1,0,0,0,0,0,0];
  g.save();g.translate(148,106);mascot(t,false,celebrate,!celebrate&&idleTick%13===11,celebrate?0:waveFrames[idleTick%waveFrames.length]);g.restore();
  if(Math.floor(t*2)%2){glint(191,144,1,'#ffec6e','#fff');glint(43,133,1,'#ffec6e','#fff')}
 }
