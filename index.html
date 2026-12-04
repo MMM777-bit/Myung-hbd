@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W4PHSLFZY8"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-W4PHSLFZY8', {allow_google_signals:false, allow_ad_personalization_signals:false});
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4d9">
@@ -401,7 +410,7 @@ function drawHome(t,celebrate=false){
  p('#ff9dbb',74,182,86,182,84,185,84,194,88,197,72,197,76,194,76,185);
  r(77,186,2,8,'#ffe6eb');r(70,199,19,1,'#fff1ea');
  g.save();g.translate(80,183);cake(0,t);g.restore();
- g.save();g.translate(148,106);mascot(t,false,celebrate,!celebrate&&Math.floor(t*10)%44===39);g.restore();
+ g.save();g.translate(148,106);mascot(t,false,celebrate,!celebrate&&Math.floor(t*10)%22===19);g.restore();
  if(Math.floor(t*2)%2){glint(191,144,1,'#ffec6e','#fff');glint(43,133,1,'#ffec6e','#fff')}
 }
 </script>
@@ -455,6 +464,7 @@ function mode(next){
  if(modal)$('primary').focus({preventScroll:true});else if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
 }
 function start(){
+ if(typeof gtag === "function") gtag("event", "game_start");
  musicStarted=true;syncBgm();awaken();score=count=combo=seq=elapsed=joy=flash=lean=0;lives=3;oldBest=best;x=120;spawn=.12;nextBone=8;
  items=[];stack=[];bits=[];labels=[];mode('play');hud();tune([523,659,784,1047])
 }
@@ -501,7 +511,7 @@ const topX=()=>x+lean*Math.min(count,9)/9;
 function addItem(bonus=false){
  let level=Math.min(count,50),kind=bonus?-1:seq%7===6?4:seq%4;
  let center=bonus?32+Math.random()*176:seq===0?120:seq===1?67:30+Math.random()*180;
- items.push({kind,base:center,x:center,y:-3,vy:bonus?83+level:75+Math.min(21,level*1.4),phase:Math.random()*6,drift:seq<3?0:Math.min(9,level*.4),miss:false});
+ items.push({kind,base:center,x:center,y:-3,vy:bonus?83+Math.min(32,level*0.8):75+50*(1-Math.exp(-count/18)),phase:Math.random()*6,drift:seq<3?0:Math.min(9,level*.4),miss:false});
  if(!bonus)seq++
 }
 function burst(x,y,n){
